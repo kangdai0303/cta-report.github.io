@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>CTA测评报告</title>
+    
+    <!-- IE兼容性支持 -->
+    <!--[if lt IE 9]>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+    
+    <!-- 添加兼容性polyfill -->
+    <script>
+        // Array.prototype.forEach polyfill for older browsers
+        if (!Array.prototype.forEach) {
+            Array.prototype.forEach = function(callback, thisArg) {
+                if (this == null) {
+                    throw new TypeError('Array.prototype.forEach called on null or undefined');
+                }
+                var T, k;
+                var O = Object(this);
+                var len = parseInt(O.length) || 0;
+                if (typeof callback !== "function") {
+                    throw new TypeError(callback + ' is not a function');
+                }
+                if (arguments.length > 1) {
+                    T = thisArg;
+                }
+                k = 0;
+                while (k < len) {
+                    var kValue;
+                    if (k in O) {
+                        kValue = O[k];
+                        callback.call(T, kValue, k, O);
+                    }
+                    k++;
+                }
+            };
+        }
+
+        // Object.assign polyfill
+        if (typeof Object.assign !== 'function') {
+            Object.assign = function(target) {
+                if (target == null) {
+                    throw new TypeError('Cannot convert undefined or null to object');
+                }
+                var to = Object(target);
+                for (var index = 1; index < arguments.length; index++) {
+                    var nextSource = arguments[index];
+                    if (nextSource != null) {
+                        for (var nextKey in nextSource) {
+                            if (Object.prototype.hasOwnProperty.call(nextSource, nextKey)) {
+                                to[nextKey] = nextSource[nextKey];
+                            }
+                        }
+                    }
+                }
+                return to;
+            };
+        }
+
+        // Promise polyfill check
+        if (typeof Promise === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"><\/script>');
+        }
+    </script>
+    
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js - 优化多CDN加载 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script>
+        // Chart.js多重备用CDN
+        if (typeof Chart === 'undefined') {
+            console.log('主要Chart.js CDN加载失败，尝试备用CDN');
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"><\/script>');
+            setTimeout(function() {
+                if (typeof Chart === 'undefined') {
+                    document.write('<script src="https://unpkg.com/chart.js@3.9.1/dist/chart.min.js"><\/script>');
+                }
+            }, 1000);
+        }
+    </script>
+    <!-- HTML2Canvas - 长图生成库 -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+        if (typeof html2canvas === 'undefined') {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>');
+        }
+    </script>
+    
+    <!-- Mermaid - 主要CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js" onerror="loadMermaidBackup()"></script>
+    
+    <!-- Mermaid备用加载脚本 -->
+    <script>
+        function loadMermaidBackup() {
+            console.log('主要Mermaid CDN加载失败，尝试备用CDN');
+            var script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/mermaid/9.4.3/mermaid.min.js';
+            script.onerror = function() {
+                console.warn('所有Mermaid CDN都加载失败，将使用文本版流程图');
+            };
+            document.head.appendChild(script);
+        }
+        
+        // 检查Mermaid是否加载成功（延迟检查）
+        setTimeout(function() {
+            if (typeof mermaid === 'undefined') {
+                console.log('Mermaid未在预期时间内加载，尝试备用CDN');
+                loadMermaidBackup();
+            }
+        }, 2000);
+    </script>
+</head>
+<body>
+    <!-- 浏览器兼容性警告 -->
+    <noscript>
+        <div style="background: #ff5252; color: white; text-align: center; padding: 15px; font-size: 16px;">
+            <strong>注意：</strong>此应用需要启用JavaScript才能正常工作。请在浏览器设置中启用JavaScript。
+        </div>
+    </noscript>
+    
+    <!--[if lt IE 10]>
+        <div style="background: #ff9800; color: white; text-align: center; padding: 15px; font-size: 16px;">
+            <strong>浏览器兼容性提示：</strong>检测到您使用的是较老版本的IE浏览器。为了获得最佳体验，建议升级到IE10+或使用Chrome、Firefox等现代浏览器。
+        </div>
+    <![endif]-->
+    
+    <div class="container">
+        <!-- 输入页面 -->
+        <div id="input-page" class="page active">
+            <header>
+                <h1>CTA测评报告</h1>
+                <p class="subtitle">Cognitive Thinking Assessment</p>
+            </header>
+            
+            <div class="input-section">
+                <p class="instruction">请输入您的CTA测评分数（格式：99.9）</p>
+                <div class="single-input-group">
+                    <input type="text" id="score-input" maxlength="4" pattern="[0-9]{2}\.[0-9]" placeholder="89.5">
+                </div>
+                <p class="example-text">例如：89.5、76.3、45.8</p>
+                
+                <button id="generate-report" class="generate-btn">生成报告</button>
+            </div>
+        </div>
+
+        <!-- 报告页面 -->
+        <div id="report-page" class="page">
+            <header>
+                <h1>CTA测评报告</h1>
+                <div class="header-buttons">
+                    <button id="generate-image-btn" class="action-btn">生成长图报告</button>
+                    <button id="back-btn" class="back-btn">返回输入</button>
+                </div>
+            </header>
+            
+            <!-- 第一部分：三维雷达量化图 -->
+            <section class="report-section">
+                <h2>一、三维雷达量化图</h2>
+                <div class="radar-container">
+                    <canvas id="radarChart"></canvas>
+                </div>
+                <div class="radar-legend">
+                    <div class="legend-item">
+                        <span class="legend-color advanced"></span>
+                        <span>高阶应用层: <span id="advanced-score">0.0</span>分</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color comprehensive"></span>
+                        <span>综合理解层: <span id="comprehensive-score">0.0</span>分</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color basic"></span>
+                        <span>基础认知层: <span id="basic-score">0.0</span>分</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 第二部分：三维评价机制 -->
+            <section class="report-section">
+                <h2>二、三维评价机制</h2>
+                <div class="evaluation-table-container">
+                    <table class="evaluation-table">
+                        <thead>
+                            <tr>
+                                <th>层级</th>
+                                <th>得分</th>
+                                <th>应试能力诊断</th>
+                                <th>核心策略建议</th>
+                            </tr>
+                        </thead>
+                        <tbody id="evaluation-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 第三部分：医考航标塔 -->
+            <section class="report-section">
+                <h2>三、医考航标塔</h2>
+                <div class="medical-compass">
+                    <div id="medical-compass-content" class="medical-compass-content"></div>
+                </div>
+            </section>
+
+            <!-- 第四部分：能力进化指引 -->
+            <section class="report-section">
+                <h2>四、能力进化指引</h2>
+                <div class="evolution-guide">
+                    <div class="text-evaluation">
+                        <div id="text-evaluation-content"></div>
+                    </div>
+                    <div class="process-chart">
+                        <h3>进化路径流程图</h3>
+                        <div id="mermaid-chart" class="mermaid-container"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
